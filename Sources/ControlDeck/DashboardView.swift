@@ -1898,18 +1898,33 @@ private struct ActionPicker: View {
     @Binding var selection: MappedAction
 
     var body: some View {
-        Picker("Action", selection: $selection) {
+        Menu {
             ForEach(ActionCategory.allCases) { category in
-                Section(category.label) {
+                Menu(category.label) {
                     ForEach(
                         MappedAction.allCases.filter { $0.category == category }
                     ) { action in
-                        Text(action.label).tag(action)
+                        Button {
+                            selection = action
+                        } label: {
+                            if action == selection {
+                                Label(action.label, systemImage: "checkmark")
+                            } else {
+                                Text(action.label)
+                            }
+                        }
                     }
                 }
             }
+        } label: {
+            HStack(spacing: 6) {
+                Text(selection.label)
+                    .lineLimit(1)
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.caption2.weight(.semibold))
+            }
         }
-        .labelsHidden()
+        .menuStyle(.borderlessButton)
     }
 }
 
